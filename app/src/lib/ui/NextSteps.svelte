@@ -88,7 +88,7 @@
             <span class="np-x"><b>{t(`np.b.${b.k}` as Key)}</b><small>{sub(b)}</small></span>
             <span class="np-go">{b.off === "user" ? t("np.on") : b.off ? "" : done ? t("np.view") : searchable(b.k) ? t("np.search") : t("np.view")}{b.off === "auto" ? "" : " ›"}</span>
           </button>
-          {#if !b.off && !done && !access.readonly && b.k !== "travel"}<button type="button" class="linkbtn np-skip" onclick={() => setOff(b.k, true)}>{t("np.offBtn")}</button>{/if}
+          {#if !b.off && !done && !access.readonly && b.k !== "travel"}<button type="button" class="linkbtn np-skip" onclick={() => setOff(b.k, true)}>{t(people === 1 && app.trip.travelers.length === 1 ? "np.offBtnSolo" : "np.offBtn")}</button>{/if}
         </li>
       {/each}
       {#if homes && (hhs > 1 || people > 1)}

@@ -574,8 +574,9 @@ test("Unterkunftssuche", async ({ open, errors }) => {
   await m.waitFor({ state: "detached" });
   await p.locator("#stay .card[data-item]", { hasText: "Cornaro" }).locator(".pill-test").waitFor();
   if (!(await p.locator(".aside .tk-test").first().textContent()).includes("Testpreis")) fail("Summe ohne Hinweis auf Testpreis");
-  if (!(await p.locator("#split .test-banner").count())) fail("Abrechnung ohne Hinweis auf Testpreise");
-  log("Testangebot übernommen: „Testpreis“ am Posten, Hinweis an der Summe und in der Abrechnung");
+  // Eduard reist allein: ohne Abrechnung (#717), der Hinweis steht an Posten und Summe
+  if (await p.locator("#split").count()) fail("Soloreise mit Abrechnung");
+  log("Testangebot übernommen: „Testpreis“ am Posten und an der Summe (Soloreise ohne Abrechnung)");
   log("Suche je Station: aus der Lücke Lima 14.–20.04., Auswahl der Stationen, ohne Vorgabe Quito 07.–14.04.");
 
   // privat bzw. schon vorhanden (#233): neue Reise ohne Ziel, Ort und Zeitraum über den Posten, Flug- und Event-Suche nutzen ihn
