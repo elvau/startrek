@@ -292,3 +292,30 @@ describe("Entwurf ohne Reise (Realitätscheck)", () => {
     expect(s.allTrips().some(t => t.id === d.id)).toBe(false);
   });
 });
+
+describe("Beschädigte Reise im Speicher (#712)", () => {
+  const broken = () => ({
+    id: "kaputt", name: "Alt", place: "", country: "", autoName: false,
+    travelers: [{ id: "a", name: "Anna" }, { id: "b", name: "Ben", household: "Hase" }],
+    items: [{ id: "i1", cat: "stay", name: "Haus", options: [{ id: "o1", label: "Haus" }] }]
+  });
+
+  it("normalize ergänzt Familie und Preis, danach rechnen totals und householdShares", async () => {
+    const s = await load();
+    const { totals, householdShares } = await import("./calc");
+    const t = s.normalize(broken() as unknown as Trip);
+    expect(t.travelers[0].household).toBe("");
+    expect(t.items[0].options[0].price).toEqual({ mode: "unit", currency: "EUR" });
+    expect(() => { const T = totals(t); householdShares(t, T); }).not.toThrow();
+  });
+
+  it("eine nicht ladbare Reise wird übersprungen, die nächste öffnet", async () => {
+    const bad = { id: "x", name: "Kaputt", travelers: [], items: [null] };
+    mem.set("rk2-t:x", JSON.stringify(bad));
+    mem.set("rk2-t:ok", JSON.stringify({ ...broken(), id: "ok", name: "Gut" }));
+    mem.set("rk2-index", JSON.stringify([{ id: "x", name: "Kaputt" }, { id: "ok", name: "Gut" }]));
+    mem.set("rk2-current", "x");
+    const s = await load();
+    expect(s.app.trip.id).toBe("ok");
+  });
+});
