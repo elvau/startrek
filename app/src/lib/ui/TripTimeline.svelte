@@ -13,6 +13,8 @@
 
   const COLORS = ["var(--c-trav)", "var(--c-flights)", "var(--c-transport)", "var(--c-misc)", "var(--c-attractions)", "var(--c-stay)"];
   const tl = $derived(timeline(app.trip));
+  // Soloreise (#717): nicht „Wer ist wann da“, sondern der Reisezeitraum
+  const tlTitle = $derived(app.trip.travelers.length === 1 ? "tl.titleSolo" : "tl.title");
   let open = $state(false);
   let edit = $state<string | null>(null);
   const showRows = $derived(!!tl && (!tl.same || open || !!tl.event));
@@ -31,9 +33,9 @@
 
 {#if tl}
   <article class="card tl-card" use:reveal>
-  <section class="tl" aria-label={t("tl.title")}>
+  <section class="tl" aria-label={t(tlTitle)}>
     <div class="tl-h">
-      <h3>{t("tl.title")} <Help k="tl" /></h3>
+      <h3>{t(tlTitle)} <Help k="tl" /></h3>
       <span class="muted small">{dateDE(tl.start)} – {dateDE(tl.end)} · {tn("n.nights", tl.nights.length)}</span>
       {#if tl.same && tl.rows.length > 1 && !access.readonly}
         <button class="linkbtn tl-toggle" onclick={() => (open = !open)}>{open ? t("tl.close") : t("tl.adjust")}</button>

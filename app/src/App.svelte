@@ -253,11 +253,14 @@
       <!-- aus dem Katalog übernommen (#652): Preise prüfen -->
       {#if app.trip.catalog}<PriceCheck />{/if}
     {/if}
+    <!-- Soloreise (#717): ohne „Wer fährt mit“, bis „+ Mitreisende“ -->
+    {#if vis.some(v => v.k === "trav")}
     <Chapter ch={CHAPTERS[0]} n={1} sum={String(calc.T.active)} sub="{calc.T.active < app.trip.travelers.length ? t('app.ofTotal', { n: app.trip.travelers.length }) + ' · ' : ''}{households > 1 && households === calc.T.active ? "" : hhLabel}">
       <article class="card" use:reveal><TravelersCard /></article>
       <!-- gemeinsam planen (#173): Termin finden, abstimmen -->
       {#if app.trip.travelers.length > 1}<article class="card tg-card" id="together" use:reveal><TogetherCard /></article>{/if}
     </Chapter>
+    {/if}
 
     <!-- Gesamtpaket (#618): statt „Abheben“ und „Unterkunft“, Pakete mit ihren Teilen, darunter Ergänzungen -->
     {#if pkgIds.length}
@@ -382,9 +385,11 @@
       <DayPlan />
     </Chapter>
 
+    {#if vis.some(v => v.k === "split")}
     <Chapter ch={SPLIT} n={num("split")} sum={eur(calc.T.due)} sub={hhLabel}>
       <Split />
     </Chapter>
+    {/if}
   </main>
   <TicketAside />
 </div>

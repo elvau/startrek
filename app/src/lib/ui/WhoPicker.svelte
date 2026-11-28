@@ -34,7 +34,8 @@
       const me = w.soloMe ? meName() : null;
       if (me?.personId) return travelersFrom([me.personId]);
       if (me) { const { placeholder: _p, ...base } = soloTraveler(w.solo); return [{ ...base, name: me.first, household: me.last }]; }
-      return [soloTraveler(w.solo)];
+      // Soloreise ohne Namen (#717): „Ich“ statt eines Tiers; bleibt Platzhalter (beim Beitreten übernimmt der Name des Kontos)
+      return [{ ...soloTraveler(w.solo), name: t("who.me"), household: t("who.me") }];
     }
     if (w.mode === "partner") return placeholderTravelers([{ animal: w.partner, adults: 2, kids: 0 }]);
     if (w.src === "saved") return tagGroups(travelersFrom(w.picked), dir.groups.filter(g => w.groups.includes(g.id)));
@@ -166,12 +167,9 @@
 
 <div class="who-d">
   {#if who.mode === "solo"}
-    {@const me = meName()}
-    {#if me && who.soloMe}
-      <p class="small">{t("who.soloAs")} <b>{me.first}</b>. <button type="button" class="linkbtn" onclick={() => (who.soloMe = false)}>{t("who.asAnimal")}</button></p>
-    {:else}
-      <p class="small">{t("who.soloAs")} <b>{animalEmoji(who.solo)} {animalName(who.solo)}</b>. <button type="button" class="linkbtn" onclick={() => (who.solo = other(who.solo))}>{t("who.otherAnimal")}</button>{#if me} · <button type="button" class="linkbtn" onclick={() => (who.soloMe = true)}>{t("who.asMe", { name: me.first })}</button>{/if}</p>
-    {/if}
+    <!-- Soloreise (#717): man selbst, mit Namen aus dem Konto bzw. „Das bin ich“, sonst „Ich“; kein Tier -->
+    {@const me = who.soloMe ? meName() : null}
+    {#if me}<p class="small">{t("who.soloAs")} <b>{me.first}</b>.</p>{/if}
     <p class="muted small">{t("who.soloHint")}</p>
   {:else if who.mode === "partner"}
     <p class="small">{t("who.partnerAs")} <b>{animalEmoji(who.partner)} {t("family.named", { name: animalName(who.partner) })}</b>. <button type="button" class="linkbtn" onclick={() => (who.partner = other(who.partner))}>{t("who.otherAnimal")}</button></p>

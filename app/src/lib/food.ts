@@ -177,9 +177,12 @@ export function foodGroups(rows: FoodRow[]): FoodGroup[] {
   // Schlüssel des Postens: die Familien darin (bleibt stabil, solange sich die Zusammensetzung nicht ändert)
   return [...map.values()].map(g => ({ ...g, key: g.hhs.length === rows.length && rows.length > 1 ? "*" : g.hhs.join("|") }));
 }
-/** Name des Postens: „Verpflegung“ (alle), „Verpflegung Klein“ (eine Familie), „Verpflegung (3 Familien)“ */
+/**
+ * Name des Postens: „Verpflegung“ (alle, auch eine Familie allein oder eine Person, #717), „Verpflegung Klein“ (eine
+ * von mehreren Familien), „Verpflegung (3 Familien)“
+ */
 export function foodGroupName(g: FoodGroup, all: number): string {
-  if (g.hhs.length === 1) return t("food.itemName", { hh: g.hhs[0] });
+  if (g.hhs.length === 1 && all > 1) return t("food.itemName", { hh: g.hhs[0] });
   return g.hhs.length === all ? t("food.itemAll") : t("food.itemSome", { n: g.hhs.length });
 }
 
