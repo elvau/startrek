@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import world from "../../../public/world.json";
 import packs from "../../../public/packs.json";
 import places from "../../../public/places/pa.json";
-import { foodGroups, foodPlan, foodRate, syncFood } from "./food";
+import { foodGroupName, foodGroups, foodPlan, foodRate, syncFood, type FoodGroup } from "./food";
 import { totals } from "./calc";
 import type { GeoData } from "./geo/places";
 import type { Trip } from "./model";
@@ -142,3 +142,15 @@ describe("Verpflegung wie im Artefakt", () => {
   });
 });
 
+
+describe("Name des Verpflegungspostens (#717)", () => {
+  const grp = (hhs: string[]) => ({ hhs } as FoodGroup);
+  it("eine Person oder eine Familie allein: nur „Verpflegung“, ohne Platzhalter-Namen", () => {
+    expect(foodGroupName(grp(["Ich"]), 1)).toBe("Verpflegung");
+  });
+  it("mehrere Familien: je Familie bzw. Anzahl", () => {
+    expect(foodGroupName(grp(["Klein"]), 2)).toBe("Verpflegung Klein");
+    expect(foodGroupName(grp(["Klein", "Hase"]), 2)).toBe("Verpflegung");
+    expect(foodGroupName(grp(["Klein", "Hase"]), 3)).toBe("Verpflegung (2 Familien)");
+  });
+});

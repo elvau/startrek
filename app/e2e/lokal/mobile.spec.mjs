@@ -1,7 +1,7 @@
 /*
  * Handy-Ansicht (#530): Reise als Pager mit Reitern oben und Leiste unten (390 × 844, Touch).
  */
-import { test, fail, log, until, publicData, URL, TOUCH, reloadHome, myTrips, startPage, quickTrip } from "../lib/test.mjs";
+import { test, fail, log, until, publicData, URL, TOUCH, reloadHome, myTrips, startPage, quickTrip, toWho, finishTrip, saved } from "../lib/test.mjs";
 
 const fam = (h, list) => list.map(([n, a], i) => ({ id: h + i, name: n, household: h, age: a }));
 const P = (adult, child, infant) => ({ mode: "person", currency: "EUR", adult, child, infant: infant ?? child });
@@ -335,4 +335,39 @@ test("Handy", async ({ open, errors }) => {
   await until(async () => (await on()) === "misc", "Sprung zu Sonstiges");
   log("Nächste Schritte: Fortschritt nach Bausteinen, Haken, offene Startorte, „Brauchen wir nicht“, Sprung ins Kapitel (#151)");
   log("Handy: Pager mit 9 Seiten, Wischen, Leiste unten mit allen Seiten und Gesamtsumme (öffnet Mehr), Kachel springt ins Kapitel, kein langes Scrollen");
+});
+
+test("Soloreise: erster Start, Solo, ohne Reisende und Abrechnung, „+ Mitreisende“ (#717)", async ({ open }) => {
+  const p = await open({ ...TOUCH, data: true });
+  await p.goto(URL);
+  await reloadHome(p, { clear: true, set: { "sf-mob-nudged": "1" } });
+  await (await startPage(p)).locator(".start .home-new").click();
+  await toWho(p);
+  await p.locator(".newtrip .who-b.who-solo").click();
+  // ohne Konto: man selbst als „Ich“, kein Tier zur Auswahl
+  if (await p.locator(".modal .who-d .linkbtn").count()) fail("Solo: Auswahl eines Tiers noch da");
+  await finishTrip(p);
+  await p.locator("main.pager").waitFor();
+  const tabs = () => p.locator(".mbar .mb[data-pg]").evaluateAll(es => es.map(e => e.getAttribute("data-pg")));
+  let ks = await tabs();
+  if (ks.includes("trav") || ks.includes("split")) fail("Solo: Reiter " + ks.join(","));
+  if (ks.length !== 7) fail("Solo: 7 Reiter erwartet, " + ks.join(","));
+  await saved(p);
+  const t = await p.evaluate(() => JSON.parse(localStorage.getItem("rk2-t:" + localStorage.getItem("rk2-current")) || "null")?.travelers);
+  if (t?.length !== 1 || t[0].name !== "Ich") fail("Solo: Person " + JSON.stringify(t));
+  // eine Person: keine Zeile „pro Person“ (dieselbe Zahl wie die Summe)
+  if (/pro Person/.test(await p.locator(".pg-hero .total").innerText())) fail("Übersicht: „pro Person“ bei einer Person");
+  if (await p.locator(".mbar .mb-tot small").count()) fail("Leiste: „pro Person“ bei einer Person");
+  if ((await p.locator("main.pager").innerText()).includes("Verpflegung Ich")) fail("Verpflegung mit Namen bei einer Person");
+  log("Solo: 7 Reiter ohne Reisende und Abrechnung, Person „Ich“, ohne „pro Person“");
+
+  // „+ Mitreisende“: Reisende kommen zurück, mit der zweiten Person auch die Abrechnung
+  await p.locator(".pg-hero .hero-add").click();
+  await until(async () => (await p.locator(".mbar .mb.on").getAttribute("data-pg")) === "trav", "Seite Reisende offen");
+  await p.locator('main.pager > [data-ch="trav"] .person.add').click();
+  const inp = p.locator('main.pager > [data-ch="trav"] .person:not(.add)').nth(1).locator("input").first();
+  await inp.fill("Ben");
+  await until(async () => (await tabs()).length === 9 && (await tabs()).includes("split"), "9 Reiter mit Abrechnung");
+  if (!/pro Person/.test(await p.locator(".pg-hero .total").innerText())) fail("zwei Personen: „pro Person“ fehlt");
+  log("„+ Mitreisende“ öffnet Reisende; mit zwei Personen wieder 9 Reiter samt Abrechnung");
 });

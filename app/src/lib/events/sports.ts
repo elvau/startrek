@@ -6,7 +6,7 @@
  * Weitere Events (Formel 1, Wikidata) kommen automatisch aus public/sports.json (feed.ts).
  */
 import type { EventHit, EventQuery } from "./types";
-import { today as localToday } from "../today";
+import { today as localToday } from "../today.ts"; // mit Endung: scripts/sports.mjs lädt die Datei direkt mit Node
 
 export type Sport = "multi" | "run" | "tri" | "bike" | "ski" | "tennis" | "motor" | "golf" | "hand" | "hockey" | "rugby" | "basket" | "nfl" | "athletics" | "darts" | "other";
 export type Join = "open" | "lottery" | "qualify";

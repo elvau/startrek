@@ -51,8 +51,16 @@ function readTrip(id: string): Trip | null {
 }
 
 /** Ältere Stände ergänzen, damit neue Felder immer da sind */
-function normalize(t: Trip): Trip {
+export function normalize(t: Trip): Trip {
   t.settings = { ...DEFAULT_SETTINGS, ...t.settings };
+  // fehlende Pflichtfelder (ältere Fassungen, abgebrochene Speicherungen) ergänzen, sonst bleibt die App weiß (#712)
+  t.travelers = Array.isArray(t.travelers) ? t.travelers : [];
+  t.items = Array.isArray(t.items) ? t.items : [];
+  for (const x of t.travelers) x.household ??= "";
+  for (const i of t.items) {
+    i.options = Array.isArray(i.options) ? i.options : [];
+    for (const o of i.options) o.price ??= { mode: "unit", currency: "EUR" } as Price;
+  }
   // alter Standard (Kleinkind unter 6) → Flug-Regel (#483); einstellen ließ er sich nicht
   if (t.settings.childAge === OLD_CHILD_AGE) t.settings.childAge = AGE.child;
   t.households ||= {};
@@ -129,7 +137,13 @@ function boot(): { index: TripMeta[]; trip: Trip } {
     if (get(K_CUR) === "beispiel") put(K_CUR, nid);
   }
   const cur = get(K_CUR);
-  const trip = (cur && readTrip(cur)) || readTrip(index[0].id) || emptyTrip();
+  // Reise, die sich nicht rechnen lässt: überspringen statt weißer Seite, die übrigen bleiben erreichbar (#712)
+  const usable = (id?: string | null): Trip | null => {
+    const r = id ? readTrip(id) : null;
+    if (!r) return null;
+    try { totals(r); return r; } catch { return null; }
+  };
+  const trip = usable(cur) || index.map(m => usable(m.id)).find(Boolean) || emptyTrip();
   return { index, trip };
 }
 

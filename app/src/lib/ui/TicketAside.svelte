@@ -7,6 +7,7 @@
   import { costParts, PART_KEYS } from "../calc/parts";
   import { isDetailed } from "../model";
   import { CAT_CHAPTERS } from "../chapters";
+  import { shown } from "../chapterVis.svelte";
   import { nights } from "../format";
   import { view } from "../scroll.svelte";
   import { changed, watchable } from "../watch";
@@ -51,7 +52,8 @@
       <small>{t("total")}</small>
       <b class="num">{eur(T.total)}</b>
       {#if xAdd > 0}<span class="tk-xc">{t("aside.xcIncl", { v: `${T.extras.est ? `${t("xc.ca")} ` : ""}${eur(xAdd)}` })}</span>{/if}
-      <span>{n ? `${t("perPerson", { v: eurPP(T.due / n) })} · ${tn("n.persons", n)}` : t("nobody")}</span>
+      <!-- eine Person (#717): „pro Person“ wäre dieselbe Zahl -->
+      <span>{n === 1 ? tn("n.persons", 1) : n ? `${t("perPerson", { v: eurPP(T.due / n) })} · ${tn("n.persons", n)}` : t("nobody")}</span>
       {#if T.funds}<span class="tk-fund">{t("fund.minus", { v: eur(T.funds) })} · {t("fund.own")} {eur(T.due)}</span>{/if}
       {#if tests.length}<span class="tk-test" title={tests.map(x => x.name).join(", ")}>⚠ {tn("test.inTotal", tests.length)}</span>{/if}
     </div>
@@ -97,7 +99,7 @@
           </details>
           <a class="fam-more" href="#split">{t("aside.whoPays")} {arrow()}</a>
         </div>
-      {:else}
+      {:else if shown.keys.includes("split")}
         <a class="fam-more" href="#split">{t("aside.split")} {arrow()}</a>
       {/if}
       {#if nn && n}<div class="pp"><span>{t("aside.perNight")}</span><b class="num">{eur(T.due / n / nn)}</b></div>{/if}

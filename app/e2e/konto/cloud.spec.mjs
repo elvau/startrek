@@ -321,11 +321,10 @@ test("Zwei Personen planen gemeinsam: einladen, live ändern, Kasse, Rollen, Abs
   await toWho(mal);
   const whoLine = mal.locator(".modal .who-d p").first();
   if (!(await whoLine.textContent()).includes("Du planst als Mallory")) fail("Neue Reise solo: " + await whoLine.textContent());
-  await whoLine.locator(".linkbtn", { hasText: "Lieber als Tier planen" }).click();
-  if ((await whoLine.textContent()).includes("Mallory") && !(await whoLine.textContent()).includes("Als Mallory planen")) fail("als Tier: " + await whoLine.textContent());
-  await whoLine.locator(".linkbtn", { hasText: "Als Mallory planen" }).click();
+  // Soloreise (#717): kein Tier mehr zur Auswahl
+  if (await whoLine.locator(".linkbtn").count()) fail("Neue Reise solo: Umschalter auf ein Tier noch da");
   await mal.keyboard.press("Escape");
-  log("Neue Reise angemeldet: „Du planst als Mallory“, umschaltbar auf ein Tier");
+  log("Neue Reise angemeldet: „Du planst als Mallory“, kein Tier");
 
   // Verzeichniseintrag ohne gespeicherte Reise (z. B. gelöschte Konto-Reise) zählt nicht als Reise auf dem Gerät
   await mal.evaluate(() => {

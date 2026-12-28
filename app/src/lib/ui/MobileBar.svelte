@@ -50,7 +50,7 @@
     {/each}
   </div>
   <button type="button" class="mb-tot" aria-expanded={mob.more} aria-label={t("dock.open", { total: eur(calc.T.total) })} onclick={() => (mob.more = !mob.more)}>
-    <b class="num">{eur(calc.T.total)}</b><small>{t("perPerson", { v: eur(calc.T.total / Math.max(1, calc.T.active)) })}</small><span class="up" aria-hidden="true">{mob.more ? "▾" : "▴"}</span>
+    <b class="num">{eur(calc.T.total)}</b>{#if calc.T.active !== 1}<small>{t("perPerson", { v: eur(calc.T.total / Math.max(1, calc.T.active)) })}</small>{/if}<span class="up" aria-hidden="true">{mob.more ? "▾" : "▴"}</span>
   </button>
 </nav>
 

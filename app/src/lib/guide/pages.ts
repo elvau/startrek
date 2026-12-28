@@ -37,7 +37,7 @@ export type GuideSpots = Record<string, { w: number; h: number; spots: { key: st
 
 export const GUIDE_STAND = "November 2026";
 /** Datum der letzten inhaltlichen Änderung (JJJJ-MM-TT), mit GUIDE_STAND anheben; für lastmod in der Sitemap */
-export const GUIDE_UPDATED = "2026-11-04";
+export const GUIDE_UPDATED = "2026-11-28";
 
 export const GUIDE: GuidePage[] = [
   {
@@ -57,16 +57,17 @@ export const GUIDE: GuidePage[] = [
       "Bei „Wann?“ wählst du „Tage“, „Monat“, „Ferien“ oder „Flexibel“. Bei Monat und Ferien legst du Hin- und Rückreise mit dem Regler fest. Bei Ferien wählst du zuerst die Region (z. B. dein Bundesland), dann die Ferien, etwa die Sommerferien.",
       "Fahren mehrere Familien oder eine Gruppe mit, fragt „Von wo geht's los?“, ob alle vom selben Ort starten. Bei „Von verschiedenen Orten“ trägst du den Wohnort je Familie ein, bei einer Gruppe Startorte mit Personenzahl. Wer noch keinen hat, ergänzt ihn später selbst.",
       "Mit „Reise anlegen“ steht die Reise mit Ziel, Zeitraum und Personen bereit. Namen und weitere Personen ergänzt du im Kapitel „Wer fährt mit“ (siehe Seite „Reisende und Familien“).",
+      "Allein unterwegs („Solo“)? Dann heißt die Person in der Reise „Ich“, mit Konto dein Vorname. Die Kapitel „Wer fährt mit“ und „Wer zahlt was“ sind ausgeblendet, es gibt ja nichts aufzuteilen. Kommt doch jemand mit, tippe in der Übersicht hinter „1 Person“ auf „+ Mitreisende“.",
       "In der Übersicht zeigt „Nächste Schritte“, wie weit die Reise geplant ist, und was noch fehlt: Ziel und Zeitraum, Anreise, Unterkunft, Vor Ort, Erlebnisse, Sonstiges, dazu Startorte und Mitreisende einladen. Antippen springt an die Stelle; ist ein Bereich noch leer, öffnet sich gleich die Suche.",
       "Geh die Kapitel Flüge, Unterkunft, Vor Ort, Erlebnisse und Sonstiges durch und trag ein, was du schon weißt. Geschätzt reicht zum Start.",
-      "Schau in „Wer zahlt was“, was jede Familie zahlt."
+      "Schau in „Wer zahlt was“, was jede Familie zahlt. Bei einer Soloreise steht die Summe oben in der Übersicht."
     ],
     tips: [
       "Die Leiste am Rand (am Handy unten) springt zwischen den Kapiteln. Das Kapitel in der Mitte ist scharf, der Rest tritt zurück.",
       "Auf der Startseite steht nur die Reise, an der du zuletzt geplant hast („Weiter planen“). Alle Reisen findest du unter „🗂 Meine Reisen“: als Liste oder als Kacheln, sortiert zum Beispiel nach „Als Nächstes“, Preis oder Land. „← Startseite“ führt zurück.",
       "Zwei Reisen vergleichen: in „Meine Reisen“ eine Reise auf eine andere ziehen oder ⇆ wählen. So stellst du Varianten wie „Kroatien“ und „Portugal“ nebeneinander.",
       "Im Vergleich kannst du mit „Abstimmen lassen“ alle Mitreisenden über die Varianten abstimmen lassen, mit „Was wäre wenn …“ eine Variante mit anderem Zeitraum oder Abflughafen anlegen (Preise werden neu gesucht) und mit „Diese nehmen“ entscheiden. Die anderen Varianten werden archiviert und lassen sich wiederherstellen.",
-      "So rechnet „Nächste Schritte“: Anreise zählt 40 %, Unterkunft 30 %, Vor Ort, Erlebnisse und Sonstiges je 10 %. Anreise zählt je Person, Unterkunft je Person und Nacht. „Gewählt“ zählt halb, „Gebucht“ und „Bezahlt“ ganz, Ideen noch nicht. Braucht eure Reise etwas nicht, tippe „Brauchen wir nicht“; das Gewicht geht dann an die übrigen Bereiche.",
+      "So rechnet „Nächste Schritte“: Anreise zählt 40 %, Unterkunft 30 %, Vor Ort, Erlebnisse und Sonstiges je 10 %. Anreise zählt je Person, Unterkunft je Person und Nacht. „Gewählt“ zählt halb, „Gebucht“ und „Bezahlt“ ganz, Ideen noch nicht. Braucht eure Reise etwas nicht, tippe „Brauchen wir nicht“ (allein: „Brauche ich nicht“); das Gewicht geht dann an die übrigen Bereiche.",
       "An schwierigen Stellen zeigt ein kleines „?“ eine kurze Erklärung. Antippen, noch einmal antippen schließt sie.",
       "Kennt die App deinen Wohnort schon (aus dem Konto oder der letzten Reise), fällt die Frage „Von wo geht's los?“ weg, wenn alle von einem Ort starten. Bei „Ferien“ ist die Region dann vorausgewählt."
     ],
@@ -103,7 +104,8 @@ export const GUIDE: GuidePage[] = [
       "Im Konto kannst du Personen und Gruppen einmal anlegen (zum Beispiel „Familie“ und „Kegelclub“) und für jede neue Reise wiederverwenden. Eine Person darf in mehreren Gruppen sein.",
       "Personen in einer Reise sind eine Kopie. Änderst du die Gruppe später, ändern sich bestehende Reisen nicht.",
       "Bei der Anreise zum Flughafen gibt es mehrere Wege: eigenes Auto, Bahn, Fahrgemeinschaft, bringen und abholen lassen, Fahrdienst oder Gruppenbus. Die Kosten teilen sich nach Personen. Wer euch bringt und umsonst fährt: bei „Spritgeld für den Fahrer“ „nein, fährt umsonst“ wählen, dann kostet die Anreise nichts.",
-      "Für jeden Posten kannst du einzelne Personen ausschließen, zum Beispiel wenn Oma beim Freizeitpark nicht mitgeht."
+      "Für jeden Posten kannst du einzelne Personen ausschließen, zum Beispiel wenn Oma beim Freizeitpark nicht mitgeht.",
+      "Bei einer Soloreise ist dieses Kapitel ausgeblendet. „+ Mitreisende“ in der Übersicht holt es zurück; ab zwei Personen bleibt es da, zusammen mit „Wer zahlt was“."
     ],
     faq: [
       { q: "Ab wann zählt jemand als Kind?", a: "Split&Fly ordnet nach dem Alter zum Reisezeitpunkt ein: Erwachsene, Kinder und Kleinkinder (unter 6). Preise für Kinder und Kleinkinder trägst du getrennt ein." },
@@ -289,7 +291,8 @@ export const GUIDE: GuidePage[] = [
     tips: [
       "Kinder und Kleinkinder zahlen ihre eigenen Preise, sofern du sie so eingetragen hast.",
       "Im einfachen Modus verteilt die Abrechnung den Gesamtbetrag gleich auf alle aktiven Personen und zeigt trotzdem eine Summe je Familie.",
-      "Alles, was fest ist (gebucht, bezahlt), siehst du getrennt von dem, was sich noch ändern kann."
+      "Alles, was fest ist (gebucht, bezahlt), siehst du getrennt von dem, was sich noch ändern kann.",
+      "Bei einer Soloreise ist dieses Kapitel ausgeblendet, bis jemand mitfährt (in der Übersicht „+ Mitreisende“)."
     ],
     faq: [
       { q: "Wer hat was ausgelegt?", a: "Split&Fly zeigt, was jede Familie insgesamt tragen soll. Das Verrechnen von Auslagen untereinander übernimmst du außerhalb der App." },

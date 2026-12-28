@@ -1,7 +1,7 @@
 /*
  * Gruppen und einfacher Modus, gegen die Firebase-Emulatoren.
  */
-import { test, fail, log, until, URL, reloadHome, myTrips, startPage, autoAsk, toWho, finishTrip, FS, FIRESTORE } from "../lib/konto.mjs";
+import { test, fail, log, until, URL, reloadHome, myTrips, startPage, autoAsk, toWho, finishTrip, saved as tripSaved, FS, FIRESTORE } from "../lib/konto.mjs";
 
 /** Gerät in eigenem Browser; Rückfragen der App bestätigt es von selbst (Textfragen mit „Kegeltruppe“) */
 async function page(open, name) {
@@ -21,9 +21,13 @@ test("Gruppen und Personen, einfacher Modus, Platzhalter, Konto auf zwei Geräte
   await toWho(a);
   if (!(await a.locator(".modal .who-b.on").textContent()).includes("Solo")) fail("Solo nicht vorausgewählt");
   await finishTrip(a);
-  const solo = await a.locator(".person:not(.add) b").allTextContents();
-  if (solo.length !== 1 || solo[0].includes(" ")) fail("Start nicht mit einem Tier: " + solo);
-  log("Erster Start: 1-Personen-Reise als", solo[0]);
+  // Soloreise (#717): man selbst als „Ich“, „Wer fährt mit“ ausgeblendet
+  await a.locator(".hero h1").waitFor();
+  await tripSaved(a);
+  const solo = await a.evaluate(() => JSON.parse(localStorage.getItem("rk2-t:" + localStorage.getItem("rk2-current")) || "null")?.travelers);
+  if (solo?.length !== 1 || solo[0].name !== "Ich") fail("Start nicht als „Ich“: " + JSON.stringify(solo));
+  if (await a.locator("#trav").count()) fail("Soloreise mit „Wer fährt mit“");
+  log("Erster Start: 1-Personen-Reise als", solo[0].name);
 
   // Gruppen und Personen anlegen
   await a.evaluate(() => scrollTo(0, 0));

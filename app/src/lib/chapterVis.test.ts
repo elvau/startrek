@@ -53,3 +53,25 @@ describe("sichtbare Kapitel (#618)", () => {
     expect(hiddenChapters(trip({ camper: {}, simple: { flights: 300 } })).has("flights")).toBe(false);
   });
 });
+
+describe("Soloreise (#717)", () => {
+  const solo = (o: Partial<Trip> = {}) => trip({ travelers: [{ id: "a", name: "Ich", household: "Ich", kind: "adult", placeholder: true }], ...o });
+  it("eine Person: ohne „Wer fährt mit“ und „Wer zahlt was“", () => {
+    expect(keys(solo())).toEqual(["flights", "stay", "transport", "attractions", "misc", "plan"]);
+  });
+  it("„+ Mitreisende“ zeigt „Wer fährt mit“, die Abrechnung bleibt weg", () => {
+    expect(keys(solo({ chapters: { trav: true } }))).toEqual(["trav", "flights", "stay", "transport", "attractions", "misc", "plan"]);
+  });
+  it("Ausgaben oder Zuschüsse halten die Abrechnung sichtbar", () => {
+    expect(keys(solo({ expenses: [{ id: "e", label: "Kaffee", amount: 4, currency: "EUR", by: "Ich" } as never] }))).toContain("split");
+    expect(keys(solo({ funds: [{ id: "f", name: "Oma", amount: 50 } as never] }))).toContain("split");
+  });
+  it("zweite Person, auch abgewählt: alle Kapitel wieder da", () => {
+    const t = solo();
+    t.travelers.push({ id: "b", name: "Ben", household: "Berg", kind: "adult", active: false });
+    expect(keys(t)).toEqual(["trav", "flights", "stay", "transport", "attractions", "misc", "plan", "split"]);
+  });
+  it("einzige Person abgewählt: keine Soloreise (sonst käme man nicht mehr an sie heran)", () => {
+    expect(keys(solo({ travelers: [{ id: "a", name: "Ich", household: "Ich", kind: "adult", active: false }] }))).toContain("trav");
+  });
+});

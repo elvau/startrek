@@ -77,3 +77,16 @@ describe("Sportkalender aus offenen Quellen", () => {
     expect(keepOld([...f1, ...wd], old, [], "2026-10-03")).toHaveLength(4);
   });
 });
+
+describe("scripts/sports.mjs", () => {
+  // Node lädt feed.ts und sports.ts direkt und löst Importe ohne Endung nicht auf (anders als Vite): fehlt „.ts“,
+  // bricht das Skript beim Deploy ab und der Kalender bleibt still auf altem Stand
+  it("Importe in feed.ts und sports.ts haben die Endung .ts (außer import type)", () => {
+    const src = import.meta.glob(["./feed.ts", "./sports.ts", "../today.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+    expect(Object.keys(src)).toHaveLength(3);
+    for (const [file, code] of Object.entries(src)) {
+      const bad = [...code.matchAll(/^import (?!type\b).*from "(\.[^"]*)"/gm)].map(m => m[1]).filter(p => !p.endsWith(".ts"));
+      expect(bad, file).toEqual([]);
+    }
+  });
+});

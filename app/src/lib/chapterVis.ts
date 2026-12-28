@@ -3,9 +3,11 @@
  * Stelle von „Abheben“ und „Unterkunft“: Pakete mit allen Teilen, darunter Ergänzungen (Flug für Nachzügler, zwei Nächte
  * woanders). Ohne Paket verschwindet „Abheben“, wenn die Reise nicht fliegt (Camper, Anreise ohne Flug, „Kein Flug
  * nötig“) und nichts darin steht; „Flug hinzufügen“ bringt es zurück. Das Datenmodell bleibt: Posten behalten ihre Kategorie.
+ * Soloreise (#717): bei genau einer Person ohne „Wer fährt mit“ und „Wer zahlt was“; „+ Mitreisende“ bringt
+ * „Wer fährt mit“ zurück, ab zwei Personen sind beide wieder da. Abrechnung bleibt, solange Ausgaben oder Zuschüsse darin stehen.
  */
 import { CHAPTERS, type Chapter, type ChapterKey } from "./chapters";
-import type { CatKey, Item, Trip } from "./model";
+import { isActive, type CatKey, type Item, type Trip } from "./model";
 import { pkgInfo, pkgOf, pkgState } from "./package";
 
 /** Pakete, die gerade gelten (nicht aufgebrochen), in der Reihenfolge der Reise */
@@ -33,9 +35,16 @@ const hasContent = (trip: Trip, cat: CatKey) =>
 export const noFlight = (trip: Trip) =>
   trip.chapters?.flights === false || !!trip.camper || trip.items.some((i: Item) => i.arrival && i.status !== "dropped");
 
+/** Soloreise: genau eine Person in der Reise (auch abgewählte zählen: sonst käme man an sie nicht mehr heran) */
+export const isSolo = (trip: Trip) => trip.travelers.length === 1 && isActive(trip.travelers[0]);
+
 /** ausgeblendete Kapitel */
 export function hiddenChapters(trip: Trip): Set<ChapterKey> {
   const out = new Set<ChapterKey>();
+  if (isSolo(trip)) {
+    if (trip.chapters?.trav !== true) out.add("trav");
+    if (!trip.expenses?.length && !trip.funds?.length) out.add("split");
+  }
   if (activePkgs(trip).length) { out.add("flights"); out.add("stay"); }
   else {
     out.add("pkg");
