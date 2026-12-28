@@ -86,7 +86,7 @@
         {/if}
       {/key}
       <div class="meta">{[where, range(trip.from, trip.to), nights(trip.from, trip.to) ? tn("n.nights", nights(trip.from, trip.to)) : "", n ? tn("n.persons", n) : t("nobody")].filter(Boolean).join(" · ")}</div>
-      {#if solo && !chShown.keys.includes("trav") && !access.readonly}<div class="meta"><button type="button" class="linkbtn hero-add" onclick={addPeople}>+ {t("hero.addPeople")}</button></div>{/if}
+      {#if solo && !chShown.keys.includes("trav") && !access.readonly}<div class="hero-people"><button type="button" class="linkbtn hero-add" onclick={addPeople}>+ {t("hero.addPeople")}</button></div>{/if}
       <HeroTiles />
     {/if}
     {#if !access.readonly}
